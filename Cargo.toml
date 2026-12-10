@@ -1,0 +1,28 @@
+[package]
+name = "musicbot"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serenity = { version = "0.12.5", default-features = false, features = ["client", "gateway", "model", "cache", "voice", "rustls_backend"] }
+poise = "0.7.1"
+songbird = "0.6.1"
+# Needed to read the WAV audio coming from ffmpeg
+symphonia = { version = "0.5", default-features = false, features = ["wav", "pcm"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "process", "sync", "time"] }
+serde_json = "1"
+dotenvy = "0.15"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+# First-run setup: downloading and unpacking yt-dlp, ffmpeg and deno
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "rustls-tls-native-roots"] }
+which = "8"
+zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
+flate2 = "1"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+tar = "0.4"
+liblzma = { version = "0.4", default-features = false, features = ["static"] }
+
+[profile.release]
+strip = true
