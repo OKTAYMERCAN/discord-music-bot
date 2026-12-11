@@ -5,7 +5,9 @@ First release of the Discord music bot, written in Rust.
 ### Features
 - One program: the token is asked for on first start and saved in `config.env` next to it
 - Missing helper programs (yt-dlp, FFmpeg, Deno) are downloaded into a `tools/` folder after asking
-- Slash commands: `/play`, `/skip`, `/pause`, `/resume`, `/queue`, `/volume`, `/loop`, `/stop`, `/leave`
+- Chat commands that start with `m!`: `m!play`, `m!skip`, `m!pause`, `m!resume`, `m!queue`, `m!volume`, `m!loop`, `m!stop`, `m!leave`, `m!help`
+- The volume starts at 100% and can be lowered with `m!volume`
+- Needs **Message Content Intent** switched on for the bot at https://discord.com/developers/applications (the first start explains it)
 - Plays YouTube and SoundCloud links or searches by song name, with one queue per server (up to 100 songs)
 - Prints the invite link when the bot is online
 - Supports Discord's end-to-end encrypted voice (DAVE) through songbird

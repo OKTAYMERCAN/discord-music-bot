@@ -36,7 +36,7 @@ pub struct Player {
 impl Player {
     fn new() -> Self {
         Self {
-            state: Mutex::new(State { volume: 0.5, ..State::default() }),
+            state: Mutex::new(State { volume: 1.0, ..State::default() }),
             added: Notify::new(),
             closed: AtomicBool::new(false),
         }

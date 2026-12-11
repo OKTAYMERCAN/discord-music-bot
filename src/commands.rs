@@ -1,4 +1,4 @@
-//! Slash commands.
+//! Chat commands, written as `m!play`, `m!skip` and so on.
 
 use std::sync::Arc;
 
@@ -9,9 +9,9 @@ use crate::player::{self, Player, QUEUE_LIMIT};
 use crate::source::find_song;
 use crate::{Context, Error};
 
-/// Replies with a message only the caller can see.
+/// Short reply for something that did not work.
 async fn whisper(ctx: Context<'_>, text: &str) -> Result<(), Error> {
-    ctx.send(poise::CreateReply::default().content(text).ephemeral(true)).await?;
+    ctx.say(text).await?;
     Ok(())
 }
 
@@ -49,10 +49,12 @@ async fn active_player(ctx: Context<'_>) -> Result<Option<Arc<Player>>, Error> {
 }
 
 /// Play a song by name, or from a YouTube/SoundCloud link
-#[poise::command(slash_command, guild_only)]
+#[poise::command(prefix_command, guild_only, aliases("p"))]
 pub async fn play(
     ctx: Context<'_>,
-    #[description = "Song name or link"] song: String,
+    #[description = "Song name or link"]
+    #[rest]
+    song: String,
 ) -> Result<(), Error> {
     if allowed_channel(ctx).await?.is_none() {
         return Ok(());
@@ -117,7 +119,7 @@ pub async fn play(
 }
 
 /// Skip the current song
-#[poise::command(slash_command, guild_only)]
+#[poise::command(prefix_command, guild_only, aliases("next", "s"))]
 pub async fn skip(ctx: Context<'_>) -> Result<(), Error> {
     if let Some(player) = active_player(ctx).await? {
         player.skip();
@@ -127,7 +129,7 @@ pub async fn skip(ctx: Context<'_>) -> Result<(), Error> {
 }
 
 /// Pause the music
-#[poise::command(slash_command, guild_only)]
+#[poise::command(prefix_command, guild_only)]
 pub async fn pause(ctx: Context<'_>) -> Result<(), Error> {
     if let Some(player) = active_player(ctx).await? {
         let track = player.state().track.clone();
@@ -143,7 +145,7 @@ pub async fn pause(ctx: Context<'_>) -> Result<(), Error> {
 }
 
 /// Resume paused music
-#[poise::command(slash_command, guild_only)]
+#[poise::command(prefix_command, guild_only)]
 pub async fn resume(ctx: Context<'_>) -> Result<(), Error> {
     if let Some(player) = active_player(ctx).await? {
         let track = player.state().track.clone();
@@ -160,7 +162,7 @@ pub async fn resume(ctx: Context<'_>) -> Result<(), Error> {
 }
 
 /// Show the song queue
-#[poise::command(slash_command, guild_only)]
+#[poise::command(prefix_command, guild_only, aliases("q"))]
 pub async fn queue(ctx: Context<'_>) -> Result<(), Error> {
     let guild = ctx.guild_id().ok_or("Not in a server")?;
     let mut lines = Vec::new();
@@ -185,30 +187,37 @@ pub async fn queue(ctx: Context<'_>) -> Result<(), Error> {
     Ok(())
 }
 
-/// Set the volume (0-100)
-#[poise::command(slash_command, guild_only)]
+/// Set the volume (0-100), or show it when no number is given
+#[poise::command(prefix_command, guild_only, aliases("vol"))]
 pub async fn volume(
     ctx: Context<'_>,
-    #[description = "From 0 to 100"]
-    #[min = 0]
-    #[max = 100]
-    level: u8,
+    #[description = "From 0 to 100"] level: Option<u8>,
 ) -> Result<(), Error> {
-    if let Some(player) = active_player(ctx).await? {
-        {
-            let mut state = player.state();
-            state.volume = f32::from(level) / 100.0;
-            if let Some(track) = &state.track {
-                let _ = track.set_volume(state.volume);
-            }
-        }
-        ctx.say(format!("🔊 Volume: {level}%")).await?;
+    let Some(player) = active_player(ctx).await? else {
+        return Ok(());
+    };
+    let Some(level) = level else {
+        let now = (player.state().volume * 100.0).round();
+        ctx.say(format!("🔊 Volume: {now}%")).await?;
+        return Ok(());
+    };
+    if level > 100 {
+        ctx.say("The volume goes from 0 to 100.").await?;
+        return Ok(());
     }
+    {
+        let mut state = player.state();
+        state.volume = f32::from(level) / 100.0;
+        if let Some(track) = &state.track {
+            let _ = track.set_volume(state.volume);
+        }
+    }
+    ctx.say(format!("🔊 Volume: {level}%")).await?;
     Ok(())
 }
 
 /// Turn repeating the current song on or off
-#[poise::command(slash_command, guild_only, rename = "loop")]
+#[poise::command(prefix_command, guild_only, rename = "loop")]
 pub async fn repeat(ctx: Context<'_>) -> Result<(), Error> {
     if let Some(player) = active_player(ctx).await? {
         let on = {
@@ -222,7 +231,7 @@ pub async fn repeat(ctx: Context<'_>) -> Result<(), Error> {
 }
 
 /// Stop the music and clear the queue
-#[poise::command(slash_command, guild_only)]
+#[poise::command(prefix_command, guild_only)]
 pub async fn stop(ctx: Context<'_>) -> Result<(), Error> {
     if let Some(player) = active_player(ctx).await? {
         player.state().queue.clear();
@@ -233,7 +242,7 @@ pub async fn stop(ctx: Context<'_>) -> Result<(), Error> {
 }
 
 /// Leave the voice channel
-#[poise::command(slash_command, guild_only)]
+#[poise::command(prefix_command, guild_only, aliases("disconnect", "dc"))]
 pub async fn leave(ctx: Context<'_>) -> Result<(), Error> {
     if allowed_channel(ctx).await?.is_none() {
         return Ok(());
@@ -242,5 +251,23 @@ pub async fn leave(ctx: Context<'_>) -> Result<(), Error> {
     let guild = ctx.guild_id().ok_or("Not in a server")?;
     let manager = songbird::get(ctx.serenity_context()).await.ok_or("Songbird missing")?;
     ctx.data().players.close(&manager, guild).await;
+    Ok(())
+}
+
+/// List the commands
+#[poise::command(prefix_command, aliases("commands"))]
+pub async fn help(ctx: Context<'_>) -> Result<(), Error> {
+    ctx.say(
+        "**Commands** (start each with `m!`)\n\
+         `m!play <name or link>`: play a song (`m!p` works too)\n\
+         `m!skip`: skip the current song\n\
+         `m!pause` / `m!resume`\n\
+         `m!queue`: show the queue\n\
+         `m!volume [0-100]`: set or show the volume (starts at 100)\n\
+         `m!loop`: repeat the current song on or off\n\
+         `m!stop`: stop and clear the queue\n\
+         `m!leave`: leave the voice channel",
+    )
+    .await?;
     Ok(())
 }

@@ -59,7 +59,7 @@ async fn on_event(ctx: &serenity::all::Context, event: &FullEvent, data: &Data) 
                 println!("\nThe bot is online. Press Ctrl+C to stop it.");
                 println!("To add it to a server, open this link:");
                 println!(
-                    "https://discord.com/oauth2/authorize?client_id={}&permissions={INVITE_PERMISSIONS}&scope=bot%20applications.commands\n",
+                    "https://discord.com/oauth2/authorize?client_id={}&permissions={INVITE_PERMISSIONS}&scope=bot\n",
                     data_about_bot.user.id
                 );
             }
@@ -115,21 +115,30 @@ async fn run_bot(token: String) -> Result<(), Error> {
                 commands::repeat(),
                 commands::stop(),
                 commands::leave(),
+                commands::help(),
             ],
+            prefix_options: poise::PrefixFrameworkOptions {
+                prefix: Some("m!".into()),
+                ..Default::default()
+            },
             // Song titles containing things like @everyone must not ping anyone.
             allowed_mentions: Some(CreateAllowedMentions::new()),
             event_handler: |fw, event| Box::pin(on_event(fw.serenity_context, event, fw.user_data)),
             ..Default::default()
         })
-        .setup(|ctx, _ready, framework| {
+        .setup(|ctx, _ready, _framework| {
             Box::pin(async move {
-                poise::builtins::register_globally(ctx, &framework.options().commands).await?;
+                // Older versions used slash commands; this removes them from Discord.
+                let none: Vec<poise::Command<Data, Error>> = Vec::new();
+                if let Err(e) = poise::builtins::register_globally(ctx, &none).await {
+                    tracing::warn!("Could not remove old slash commands: {e}");
+                }
                 Ok(Data { players: Arc::default() })
             })
         })
         .build();
 
-    let mut client = ClientBuilder::new(token, GatewayIntents::non_privileged())
+    let mut client = ClientBuilder::new(token, GatewayIntents::non_privileged() | GatewayIntents::MESSAGE_CONTENT)
         .framework(framework)
         .register_songbird()
         .await?;
@@ -178,7 +187,7 @@ fn real_main() -> Result<(), Error> {
         .block_on(run_bot(token))
         .map_err(|e| {
             format!(
-                "{e}\n\nIf the problem is the token, delete config.env (next to the program) and start again to enter a new one."
+                "{e}\n\nIf the problem is the token, delete config.env (next to the program) and start again to enter a new one. If it mentions intents, switch on MESSAGE CONTENT INTENT on the Bot page at https://discord.com/developers/applications and save."
             )
             .into()
         })

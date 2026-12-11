@@ -4,7 +4,7 @@
 ![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-darkred.svg)
 ![Setup](https://img.shields.io/badge/setup-automatic-brightgreen.svg)
 
-A music bot for Discord, written in Rust. It plays YouTube and SoundCloud audio in voice channels and is controlled with slash commands. It is one small program: on the first start it asks for your bot token and downloads the helper programs it needs, so there is nothing else to install.
+A music bot for Discord, written in Rust. It plays YouTube and SoundCloud audio in voice channels and is controlled with chat commands that start with `m!`. It is one small program: on the first start it asks for your bot token and downloads the helper programs it needs, so there is nothing else to install.
 
 ## 🚀 Key Features
 
@@ -12,7 +12,7 @@ A music bot for Discord, written in Rust. It plays YouTube and SoundCloud audio 
 * ✅ **Asks for the token:** If `config.env` is missing, the program explains where to get a token, asks for it and saves it. On Linux and macOS the file is private to your user. A pasted `Bot ` prefix or quotes are removed, and text that is not a token is refused.
 * ✅ **Downloads what is missing:** yt-dlp, FFmpeg and Deno are downloaded into a `tools` folder, only after asking. FFmpeg and Deno that are already installed are used instead. yt-dlp is always the bot's own copy, because system packages are often months old and YouTube breaks old versions. Every download is started once to check that it works.
 * ✅ **Stays current:** YouTube changes often, so the bot's own yt-dlp updates itself on every start and every 24 hours.
-* ✅ **Slash commands:** `/play`, `/skip`, `/pause`, `/resume`, `/queue`, `/volume`, `/loop`, `/stop` and `/leave`. Search by song name or paste a YouTube or SoundCloud link. One queue per server, up to 100 songs.
+* ✅ **Chat commands:** `m!play`, `m!skip`, `m!pause`, `m!resume`, `m!queue`, `m!volume`, `m!loop`, `m!stop`, `m!leave` and `m!help`. The volume starts at 100%. Search by song name or paste a YouTube or SoundCloud link. One queue per server, up to 100 songs.
 * ✅ **Prints the invite link:** When the bot is online it shows the link to add it to a server, so you do not have to build one by hand.
 * ✅ **Current Discord voice:** Built on [songbird](https://github.com/serenity-rs/songbird), which supports Discord's end-to-end encrypted voice (DAVE).
 * ✅ **Careful by default:** Only YouTube and SoundCloud addresses are accepted. Song titles can never ping `@everyone`. The bot leaves when everyone has left the channel (after 60 seconds) or when nothing has played for 5 minutes. Only people in the bot's voice channel can control it.
@@ -21,24 +21,25 @@ A music bot for Discord, written in Rust. It plays YouTube and SoundCloud audio 
 
 ## 💻 Usage
 
-[!NOTE] Download the file for your system from the [Releases](https://github.com/OKTAYMERCAN/discord-music-bot/releases) page and unpack it, or build it yourself (below). Then start the program: double-click `musicbot.exe` on Windows, or run `./musicbot` on Linux and macOS.
+[!NOTE] Build it once (below), then start the program in the `dist` folder: double-click `musicbot.exe` on Windows, or run `./musicbot` on Linux and macOS.
 
-1. Create the bot at https://discord.com/developers/applications: **New Application** → **Bot** tab → **Reset Token**, and copy the token.
+1. Create the bot at https://discord.com/developers/applications: **New Application** → **Bot** tab → **Reset Token**, and copy the token. On the same page switch on **Message Content Intent** (under Privileged Gateway Intents) and click Save, because the bot reads the messages that start with `m!`.
 2. Start `musicbot`. Paste the token when asked and answer `Y` to the download question (about 150 MB).
 3. When it says the bot is online, open the link it prints to add the bot to your server.
-4. Join a voice channel and use `/play`.
+4. Join a voice channel and type `m!play <song name or link>` in a text channel.
 
 | Command | Description |
 |---|---|
-| `/play` | Play a song by name or link |
-| `/skip` | Skip the current song |
-| `/pause` | Pause |
-| `/resume` | Resume |
-| `/queue` | Show the queue |
-| `/volume` | Set the volume (0-100) |
-| `/loop` | Repeat the current song |
-| `/stop` | Stop and clear the queue |
-| `/leave` | Leave the voice channel |
+| `m!play` | Play a song by name or link (`m!p` works too) |
+| `m!skip` | Skip the current song |
+| `m!pause` | Pause |
+| `m!resume` | Resume |
+| `m!queue` | Show the queue |
+| `m!volume` | Set the volume (0-100), or show it without a number. Starts at 100 |
+| `m!loop` | Repeat the current song |
+| `m!stop` | Stop and clear the queue |
+| `m!leave` | Leave the voice channel |
+| `m!help` | List the commands |
 
 **Files next to the program:** `config.env` holds your token (delete it to enter a new one) and `tools/` holds the downloaded programs. Set the `MUSICBOT_HOME` variable to keep them in another folder. Set `RUST_LOG` to `info,songbird=debug` for detailed logs.
 

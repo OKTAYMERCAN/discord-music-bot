@@ -119,7 +119,9 @@ pub fn load_token(dir: &Path) -> Result<String, Error> {
     println!("To get a token:");
     println!("  1. Open https://discord.com/developers/applications and click New Application");
     println!("  2. Open the Bot tab and click Reset Token");
-    println!("  3. Copy the token and paste it below\n");
+    println!("  3. On the same page, switch on MESSAGE CONTENT INTENT (under Privileged Gateway Intents) and click Save");
+    println!("     The bot reads chat messages that start with m! so it needs this");
+    println!("  4. Copy the token and paste it below\n");
     for _ in 0..3 {
         let Some(line) = ask("Bot token: ") else { break };
         if let Some(token) = clean_token(&line) {
