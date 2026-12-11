@@ -1,9 +1,10 @@
-# 🎵 Discord Music Bot
+# 🎵 Mercan Discord Music Bot
 
+![Language](https://img.shields.io/badge/language-Rust-orange.svg)
 ![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-darkred.svg)
 ![Setup](https://img.shields.io/badge/setup-automatic-brightgreen.svg)
 
-A music bot for Discord, written in Rust. It plays YouTube and SoundCloud audio in voice channels and is controlled with chat commands that start with `m!`. It is one small program: on the first start it asks for your bot token and downloads the helper programs it needs, so there is nothing else to install.
+**Mercan Discord Music Bot** is a music bot for Discord, written in Rust. It plays YouTube and SoundCloud audio in voice channels and is controlled with chat commands that start with `m!`. It is one small program: on the first start it asks for your bot token and downloads the helper programs it needs, so there is nothing else to install.
 
 ## 🚀 Key Features
 
@@ -41,6 +42,14 @@ A music bot for Discord, written in Rust. It plays YouTube and SoundCloud audio 
 | `m!help` | List the commands |
 
 **Files next to the program:** `config.env` holds your token (delete it to enter a new one) and `tools/` holds the downloaded programs. Set the `MUSICBOT_HOME` variable to keep them in another folder. Set `RUST_LOG` to `info,songbird=debug` for detailed logs.
+
+### 🔐 Check your download
+
+Every release lists the SHA-256 checksum of each file, both in the release notes and in the `SHA256SUMS.txt` file. Compare it with your download before you run it. If the numbers differ, do not run the file.
+
+* Linux: `sha256sum -c SHA256SUMS.txt --ignore-missing`
+* macOS: `shasum -a 256 musicbot-macos-arm64.tar.gz` and compare by eye
+* Windows (PowerShell): `Get-FileHash musicbot-windows-x86_64.zip`
 
 ### 🔧 Some videos do not play
 
@@ -83,11 +92,12 @@ The result is the `dist` folder with the program and `THIRD_PARTY_LICENSES.md`. 
 
 ## 🚀 Future Roadmap
 
-* 🎮 **Steam Music Bot feature:** There is no steam music bot exist(at least I don't know) so I'm planning to add this feature...
+* 🎮 **Steam voice chat:** Steam has no official bot interface for voice rooms, so the music has to enter Steam as a microphone. The plan is a virtual audio device (a virtual microphone for Windows, macOS and Linux, as its own project) that the bot plays into. A second Steam account then uses that device as its microphone and joins the voice room, while your main account keeps its normal microphone.
+* 🧪 **Tested builds for Windows and macOS:** Real-world testing on both systems, and prebuilt downloads for all three platforms.
 
 ## 📄 License
 
-Copyright (C) 2026 Oktay Mercan https://github.com/OKTAYMERCAN/discord-music-bot
+Copyright (C) 2026 Oktay Mercan https://github.com/OKTAYMERCAN/Mercan-Discord-Music-Bot
 
 Licensed under the GNU General Public License v3.0, see [LICENSE](LICENSE). The libraries and programs this bot uses keep their own licenses, listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 

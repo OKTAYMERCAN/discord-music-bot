@@ -138,7 +138,7 @@ def main():
     out = []
     w = out.append
     w("# Third-Party Licenses\n")
-    w("This music bot is built on the work of many other people. This file credits them and")
+    w("Mercan Discord Music Bot is built on the work of many other people. This file credits them and")
     w("reproduces the license terms that require it. The same text is built into the program:")
     w("run `musicbot --licenses`.\n")
     w("It covers three groups:\n")

@@ -96,14 +96,28 @@ jobs:
           pattern: musicbot-*
           merge-multiple: true
           path: dist
+      - name: Write checksums
+        run: |
+          cd dist
+          LC_ALL=C sha256sum musicbot-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
       - name: Create release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.tag.outputs.name }}
         run: |
+          # The release notes are CHANGELOG.md plus the checksums of the files.
+          {
+            cat CHANGELOG.md
+            printf '\n### Checksums (SHA-256)\n\n'
+            printf 'Compare these with your download before you run it. The same list is in `SHA256SUMS.txt`.\n\n'
+            printf '```\n'
+            cat dist/SHA256SUMS.txt
+            printf '```\n'
+          } > release-notes.md
           # A "[release]" push for a version that already has a release replaces it,
           # so a corrected version does not need a new number. A tag never replaces one.
           if [[ "${{ github.ref }}" != refs/tags/* ]] && gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
             gh release delete "$TAG" --repo "${{ github.repository }}" --yes --cleanup-tag
           fi
-          gh release create "$TAG" dist/* --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "Discord Music Bot $TAG" --notes-file CHANGELOG.md
+          gh release create "$TAG" dist/* --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "Mercan Discord Music Bot $TAG" --notes-file release-notes.md
