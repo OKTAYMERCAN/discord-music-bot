@@ -92,8 +92,7 @@ The result is the `dist` folder with the program and `THIRD_PARTY_LICENSES.md`. 
 
 ## 🚀 Future Roadmap
 
-* 🎮 **Steam voice chat:** Steam has no official bot interface for voice rooms, so the music has to enter Steam as a microphone. The plan is a virtual audio device (a virtual microphone for Windows, macOS and Linux, as its own project) that the bot plays into. A second Steam account then uses that device as its microphone and joins the voice room, while your main account keeps its normal microphone.
-* 🧪 **Tested builds for Windows and macOS:** Real-world testing on both systems, and prebuilt downloads for all three platforms.
+* 🎮 **Steam Music Bot feature:** There is no steam music bot exist(at least I don't know) so I'm planning to add this feature...
 
 ## 📄 License
 
