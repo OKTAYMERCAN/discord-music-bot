@@ -21,7 +21,7 @@ A music bot for Discord, written in Rust. It plays YouTube and SoundCloud audio 
 
 ## 💻 Usage
 
-[!NOTE] Build it once (below), then start the program in the `dist` folder: double-click `musicbot.exe` on Windows, or run `./musicbot` on Linux and macOS.
+[!NOTE] Download the file for your system from the [Releases](https://github.com/OKTAYMERCAN/discord-music-bot/releases) page and unpack it, or build it yourself (below). Then start the program: double-click `musicbot.exe` on Windows, or run `./musicbot` on Linux and macOS.
 
 1. Create the bot at https://discord.com/developers/applications: **New Application** → **Bot** tab → **Reset Token**, and copy the token.
 2. Start `musicbot`. Paste the token when asked and answer `Y` to the download question (about 150 MB).
