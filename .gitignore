@@ -2,3 +2,4 @@ target/
 dist/
 tools/
 config.env
+cookies.txt

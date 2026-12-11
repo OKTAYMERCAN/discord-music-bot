@@ -26,6 +26,8 @@ pub struct Tools {
     pub path: OsString,
     /// True if yt-dlp is our own copy, which is safe to self-update.
     pub ytdlp_managed: bool,
+    /// `cookies.txt` next to the program, if the user put one there.
+    pub cookies: Option<PathBuf>,
 }
 
 static TOOLS: OnceLock<Tools> = OnceLock::new();
@@ -36,6 +38,7 @@ pub fn tools() -> &'static Tools {
         ffmpeg: PathBuf::from("ffmpeg"),
         path: std::env::var_os("PATH").unwrap_or_default(),
         ytdlp_managed: false,
+        cookies: None,
     })
 }
 
@@ -220,12 +223,33 @@ fn find(tools_dir: &Path, name: &str) -> Option<PathBuf> {
     which::which(name).ok()
 }
 
+/// yt-dlp must be recent, so a copy installed by the system (often months old)
+/// is not used. Only `tools/yt-dlp` or the file named by MUSICBOT_YTDLP counts.
+fn find_ytdlp(tools_dir: &Path) -> Option<PathBuf> {
+    if let Some(custom) = std::env::var_os("MUSICBOT_YTDLP") {
+        let custom = PathBuf::from(custom);
+        if custom.is_file() {
+            return Some(custom);
+        }
+    }
+    let local = tools_dir.join(exe("yt-dlp"));
+    local.is_file().then_some(local)
+}
+
+fn find_tool(tools_dir: &Path, name: &str) -> Option<PathBuf> {
+    if name == "yt-dlp" {
+        find_ytdlp(tools_dir)
+    } else {
+        find(tools_dir, name)
+    }
+}
+
 /// Makes sure yt-dlp, ffmpeg and deno are available, downloading what is missing.
 pub async fn ensure_tools(dir: &Path) -> Result<(), Error> {
     let tools_dir = dir.join("tools");
     let missing: Vec<&str> = ["yt-dlp", "ffmpeg", "deno"]
         .into_iter()
-        .filter(|name| find(&tools_dir, name).is_none())
+        .filter(|name| find_tool(&tools_dir, name).is_none())
         .collect();
 
     if !missing.is_empty() {
@@ -250,13 +274,17 @@ pub async fn ensure_tools(dir: &Path) -> Result<(), Error> {
         println!();
     }
 
-    let ytdlp = find(&tools_dir, "yt-dlp").ok_or("yt-dlp is missing")?;
+    let ytdlp = find_ytdlp(&tools_dir).ok_or("yt-dlp is missing")?;
     let ffmpeg = find(&tools_dir, "ffmpeg").ok_or("ffmpeg is missing")?;
     let old_path = std::env::var_os("PATH").unwrap_or_default();
     let path = std::env::join_paths(std::iter::once(tools_dir.clone()).chain(std::env::split_paths(&old_path)))?;
-    let ytdlp_managed = ytdlp.starts_with(&tools_dir);
+    let ytdlp_managed = ytdlp.starts_with(&tools_dir) && std::env::var_os("MUSICBOT_YTDLP").is_none();
 
-    let _ = TOOLS.set(Tools { ytdlp, ffmpeg, path, ytdlp_managed });
+    let cookies = Some(dir.join("cookies.txt")).filter(|p| p.is_file());
+    if cookies.is_some() {
+        println!("Using cookies.txt for YouTube sign-in.");
+    }
+    let _ = TOOLS.set(Tools { ytdlp, ffmpeg, path, ytdlp_managed, cookies });
     if ytdlp_managed {
         println!("Checking for yt-dlp updates...");
         update_ytdlp().await;

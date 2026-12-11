@@ -10,7 +10,7 @@ A music bot for Discord, written in Rust. It plays YouTube and SoundCloud audio 
 
 * ✅ **One program:** `musicbot` (`musicbot.exe` on Windows). Everything else is created next to it on the first start.
 * ✅ **Asks for the token:** If `config.env` is missing, the program explains where to get a token, asks for it and saves it. On Linux and macOS the file is private to your user. A pasted `Bot ` prefix or quotes are removed, and text that is not a token is refused.
-* ✅ **Downloads what is missing:** yt-dlp, FFmpeg and Deno are downloaded into a `tools` folder, only after asking. Programs that are already installed are used instead. Every download is started once to check that it works.
+* ✅ **Downloads what is missing:** yt-dlp, FFmpeg and Deno are downloaded into a `tools` folder, only after asking. FFmpeg and Deno that are already installed are used instead. yt-dlp is always the bot's own copy, because system packages are often months old and YouTube breaks old versions. Every download is started once to check that it works.
 * ✅ **Stays current:** YouTube changes often, so the bot's own yt-dlp updates itself on every start and every 24 hours.
 * ✅ **Slash commands:** `/play`, `/skip`, `/pause`, `/resume`, `/queue`, `/volume`, `/loop`, `/stop` and `/leave`. Search by song name or paste a YouTube or SoundCloud link. One queue per server, up to 100 songs.
 * ✅ **Prints the invite link:** When the bot is online it shows the link to add it to a server, so you do not have to build one by hand.
@@ -41,6 +41,13 @@ A music bot for Discord, written in Rust. It plays YouTube and SoundCloud audio 
 | `/leave` | Leave the voice channel |
 
 **Files next to the program:** `config.env` holds your token (delete it to enter a new one) and `tools/` holds the downloaded programs. Set the `MUSICBOT_HOME` variable to keep them in another folder. Set `RUST_LOG` to `info,songbird=debug` for detailed logs.
+
+### 🔧 Some videos do not play
+
+* **Update first.** Restart the bot: it updates its own yt-dlp on start. Delete `tools/yt-dlp` to get a fresh copy. To use your own yt-dlp, set `MUSICBOT_YTDLP` to its path.
+* **Age-restricted videos and "confirm you're not a bot".** YouTube only plays these to a signed-in browser. Export your YouTube cookies in Netscape format as `cookies.txt` (for example with the "Get cookies.txt LOCALLY" browser extension) and put the file next to the program. Use a **separate throwaway Google account**, not your everyday one, because YouTube can restrict accounts that are used this way. Treat `cookies.txt` like a password and never share or commit it.
+* **Private, members-only, removed or country-blocked videos** cannot be played. The bot says which of these it is.
+* The bot sends the reason to the chat when it can; the full yt-dlp message is always in the console.
 
 Notes: The program is **developed and tested on Linux**: the token prompt, the downloads of all three helper programs and the audio conversion were run for real. The Windows and macOS code paths are written but have **not been tested yet**. The connection to Discord's servers and playing in a real voice channel have not been tested live yet either. YouTube's Terms of Service do not allow extracting audio this way, so keep the bot for private use with friends and do not run it as a public or paid service.
 
