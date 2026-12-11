@@ -1,0 +1,107 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: [CHANGELOG.md]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Built on the oldest Ubuntu GitHub offers, so it runs on older Linux systems too.
+          - os: ubuntu-22.04
+            name: linux-x86_64
+            target: x86_64-unknown-linux-gnu
+            bin: musicbot
+          - os: windows-latest
+            name: windows-x86_64
+            target: x86_64-pc-windows-msvc
+            bin: musicbot.exe
+          - os: macos-latest
+            name: macos-arm64
+            target: aarch64-apple-darwin
+            bin: musicbot
+          - os: macos-latest
+            name: macos-x86_64
+            target: x86_64-apple-darwin
+            bin: musicbot
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Opus into the program (Linux, macOS)
+        if: runner.os != 'Windows'
+        run: |
+          echo "OPUS_BUNDLED=1" >> "$GITHUB_ENV"
+          echo "OPUS_STATIC=1" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - name: Test
+        if: matrix.name != 'macos-x86_64'
+        run: cargo test --release --target ${{ matrix.target }}
+      - name: Build
+        run: cargo build --release --target ${{ matrix.target }}
+      - name: Package (Linux, macOS)
+        if: runner.os != 'Windows'
+        run: |
+          mkdir dist
+          cp target/${{ matrix.target }}/release/${{ matrix.bin }} THIRD_PARTY_LICENSES.md dist/
+          tar -C dist -czf musicbot-${{ matrix.name }}.tar.gz ${{ matrix.bin }} THIRD_PARTY_LICENSES.md
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Compress-Archive -Path target/${{ matrix.target }}/release/${{ matrix.bin }}, THIRD_PARTY_LICENSES.md -DestinationPath musicbot-${{ matrix.name }}.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: musicbot-${{ matrix.name }}
+          path: |
+            musicbot-${{ matrix.name }}.tar.gz
+            musicbot-${{ matrix.name }}.zip
+          if-no-files-found: ignore
+
+  release:
+    # Runs for version tags, or for a push to main whose commit message contains "[release]".
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || contains(github.event.head_commit.message, '[release]'))
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Work out the tag
+        id: tag
+        env:
+          REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [[ "$REF" == refs/tags/* ]]; then
+            echo "name=$REF_NAME" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=v$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: musicbot-*
+          merge-multiple: true
+          path: dist
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.name }}
+        run: |
+          # A "[release]" push for a version that already has a release replaces it,
+          # so a corrected version does not need a new number. A tag never replaces one.
+          if [[ "${{ github.ref }}" != refs/tags/* ]] && gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release delete "$TAG" --repo "${{ github.repository }}" --yes --cleanup-tag
+          fi
+          gh release create "$TAG" dist/* --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "Discord Music Bot $TAG" --notes-file CHANGELOG.md

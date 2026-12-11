@@ -1,0 +1,31 @@
+## What's new in v0.1.0
+
+First release of the Discord music bot, written in Rust.
+
+### Features
+- One program: the token is asked for on first start and saved in `config.env` next to it
+- Missing helper programs (yt-dlp, FFmpeg, Deno) are downloaded into a `tools/` folder after asking
+- Slash commands: `/play`, `/skip`, `/pause`, `/resume`, `/queue`, `/volume`, `/loop`, `/stop`, `/leave`
+- Plays YouTube and SoundCloud links or searches by song name, with one queue per server (up to 100 songs)
+- Prints the invite link when the bot is online
+- Supports Discord's end-to-end encrypted voice (DAVE) through songbird
+- Opus is built into the program, so nothing else is needed for audio
+- The bot's own yt-dlp updates itself on every start and every 24 hours
+- All third-party licenses are in `THIRD_PARTY_LICENSES.md` and with `musicbot --licenses`
+
+### Fixes
+- Fixed "403 Forbidden" that stopped many YouTube videos from playing: yt-dlp now downloads the audio and passes it to FFmpeg
+- The bot always uses its own up-to-date yt-dlp instead of an old system copy (set `MUSICBOT_YTDLP` to use your own)
+
+### Improvements
+- Optional `cookies.txt` next to the program for age-restricted videos and sign-in checks (use a throwaway account)
+- Chat now says why a video cannot be played (age limit, private, members-only, country block, not started yet, rate limit)
+- New "Some videos do not play" section in the README
+
+### Downloads
+- `musicbot-windows-x86_64.zip`: Windows 64-bit
+- `musicbot-macos-arm64.tar.gz`: macOS on Apple silicon (M1 and newer)
+- `musicbot-macos-x86_64.tar.gz`: macOS on Intel
+- `musicbot-linux-x86_64.tar.gz`: Linux 64-bit
+
+Unzip, start `musicbot` and follow the questions. The Windows and macOS builds are made automatically but have not been tested on a real computer yet.
