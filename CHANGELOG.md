@@ -1,6 +1,6 @@
 ## What's new in v0.1.0
 
-First release of the Mercan Discord Music Bot, written in Rust.
+First release of the Mercan Music Bot, written in Rust.
 
 ### Features
 - One program: the token is asked for on first start and saved in `config.env` next to it
@@ -20,7 +20,7 @@ First release of the Mercan Discord Music Bot, written in Rust.
 - The bot always uses its own up-to-date yt-dlp instead of an old system copy (set `MUSICBOT_YTDLP` to use your own)
 
 ### Improvements
-- Renamed to **Mercan Discord Music Bot**
+- The program is called **Mercan Music Bot**
 - Every release lists the SHA-256 checksum of each file (here and in `SHA256SUMS.txt`) so you can check your download
 - Optional `cookies.txt` next to the program for age-restricted videos and sign-in checks (use a throwaway account)
 - Chat now says why a video cannot be played (age limit, private, members-only, country block, not started yet, rate limit)

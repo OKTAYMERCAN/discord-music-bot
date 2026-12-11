@@ -1,4 +1,4 @@
-//! Mercan Discord Music Bot (YouTube / SoundCloud).
+//! Mercan Music Bot (YouTube / SoundCloud).
 
 mod commands;
 mod player;
@@ -22,7 +22,7 @@ const INVITE_PERMISSIONS: u64 = 3_165_184;
 static INVITE_SHOWN: AtomicBool = AtomicBool::new(false);
 
 const HELP: &str = "\
-Mercan Discord Music Bot (musicbot)
+Mercan Music Bot (musicbot)
 A Discord music bot for YouTube and SoundCloud.
 
 Usage: musicbot [--licenses] [--version] [--help]
@@ -158,7 +158,7 @@ fn real_main() -> Result<(), Error> {
             return Ok(());
         }
         Some("--version") => {
-            println!("Mercan Discord Music Bot {}", env!("CARGO_PKG_VERSION"));
+            println!("Mercan Music Bot {}", env!("CARGO_PKG_VERSION"));
             return Ok(());
         }
         Some("--help" | "-h") => {

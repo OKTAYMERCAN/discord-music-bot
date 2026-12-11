@@ -1,10 +1,10 @@
-# 🎵 Mercan Discord Music Bot
+# 🎵 Mercan Music Bot
 
 ![Language](https://img.shields.io/badge/language-Rust-orange.svg)
 ![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-darkred.svg)
 ![Setup](https://img.shields.io/badge/setup-automatic-brightgreen.svg)
 
-**Mercan Discord Music Bot** is a music bot for Discord, written in Rust. It plays YouTube and SoundCloud audio in voice channels and is controlled with chat commands that start with `m!`. It is one small program: on the first start it asks for your bot token and downloads the helper programs it needs, so there is nothing else to install.
+**Mercan Music Bot** is a music bot for Discord, written in Rust. It plays YouTube and SoundCloud audio in voice channels and is controlled with chat commands that start with `m!`. It is one small program: on the first start it asks for your bot token and downloads the helper programs it needs, so there is nothing else to install.
 
 ## 🚀 Key Features
 

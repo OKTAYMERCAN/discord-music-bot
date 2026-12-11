@@ -120,4 +120,4 @@ jobs:
           if [[ "${{ github.ref }}" != refs/tags/* ]] && gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
             gh release delete "$TAG" --repo "${{ github.repository }}" --yes --cleanup-tag
           fi
-          gh release create "$TAG" dist/* --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "Mercan Discord Music Bot $TAG" --notes-file release-notes.md
+          gh release create "$TAG" dist/* --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "Mercan Music Bot $TAG" --notes-file release-notes.md

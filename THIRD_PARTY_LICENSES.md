@@ -1,6 +1,6 @@
 # Third-Party Licenses
 
-Mercan Discord Music Bot is built on the work of many other people. This file credits them and
+Mercan Music Bot is built on the work of many other people. This file credits them and
 reproduces the license terms that require it. The same text is built into the program:
 run `musicbot --licenses`.
 

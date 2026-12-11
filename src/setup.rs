@@ -92,7 +92,7 @@ fn saved_token(path: &Path) -> Option<String> {
 
 fn save_token(path: &Path, token: &str) -> Result<(), Error> {
     let text = format!(
-        "# Mercan Discord Music Bot settings.\n# Keep this file private: anyone with the token controls your bot.\n{TOKEN_KEY}={token}\n"
+        "# Mercan Music Bot settings.\n# Keep this file private: anyone with the token controls your bot.\n{TOKEN_KEY}={token}\n"
     );
     let mut options = std::fs::OpenOptions::new();
     options.write(true).create(true).truncate(true);
